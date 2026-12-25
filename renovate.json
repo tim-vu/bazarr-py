@@ -1,0 +1,85 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "enabledManagers": [
+    "custom.regex",
+    "github-actions"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "openapi-generator version in versions.env.",
+      "managerFilePatterns": [
+        "/^versions\\.env$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\nGENERATOR_VERSION=(?<currentValue>\\S+)"
+      ]
+    },
+    {
+      "customType": "regex",
+      "description": "Bazarr image in versions.env: the bare version tag, pinned by digest.",
+      "managerFilePatterns": [
+        "/^versions\\.env$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\nBAZARR_VERSION=(?<currentValue>\\S+)\\nBAZARR_DIGEST=(?<currentDigest>sha256:[a-f0-9]+)"
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "setup-python's python-version is a CI choice, not a dependency to chase.",
+      "matchDepNames": [
+        "python"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Generator bumps change the generated code but not the Bazarr version: no release on their own.",
+      "matchManagers": [
+        "custom.regex",
+        "github-actions"
+      ],
+      "semanticCommitType": "chore",
+      "semanticCommitScope": "deps"
+    },
+    {
+      "description": "A new Bazarr release is a new package version: Release-As makes release-please cut exactly that version. regenerate.yml exports the spec and regenerates the client on the branch.",
+      "matchDepNames": [
+        "lscr.io/linuxserver/bazarr"
+      ],
+      "semanticCommitType": "feat",
+      "semanticCommitScope": null,
+      "commitMessageTopic": "Bazarr",
+      "commitBody": "Release-As: {{{newValue}}}",
+      "prBodyNotes": [
+        "Merge with **rebase** (or a merge commit) so the `Release-As:` footer reaches `main`; a squash merge drops it."
+      ]
+    },
+    {
+      "description": "Rebuilds of the same Bazarr version (new linuxserver.io build, same tag) do not change the API.",
+      "matchDepNames": [
+        "lscr.io/linuxserver/bazarr"
+      ],
+      "matchUpdateTypes": [
+        "digest"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Automerge non-major GitHub Actions updates once CI passes. Majors, generator and Bazarr bumps stay manual: generated output is not re-tested by CI after regenerate.yml commits.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ],
+      "automerge": true
+    }
+  ]
+}

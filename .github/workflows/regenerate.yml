@@ -1,0 +1,57 @@
+name: Regenerate
+
+# Renovate bumps GENERATOR_VERSION or the Bazarr image (BAZARR_VERSION and
+# BAZARR_DIGEST) in versions.env. This job finishes its PR: for a new Bazarr
+# version it exports the spec from the new image, then regenerates the client,
+# tests it against that image, and commits the result to the Renovate branch.
+# The Release-As footer comes from Renovate's own commit (see renovate.json).
+on:
+  pull_request:
+    paths:
+      - versions.env
+      - spec/**
+      - scripts/**
+      - generate.sh
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  regenerate:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'renovate/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Export the spec of a new Bazarr version
+        run: |
+          source versions.env
+          if [ ! -f "spec/bazarr-${BAZARR_VERSION}.json" ]; then
+            scripts/export-spec.sh
+          fi
+      - run: ./generate.sh
+      # Commits pushed with GITHUB_TOKEN do not trigger CI, so test here
+      # before pushing.
+      - run: pip install . pytest
+      - run: scripts/with-bazarr.sh pytest -v tests
+      - name: Commit regenerated client
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Client already up to date"
+            exit 0
+          fi
+          source versions.env
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore(deps): regenerate client for Bazarr ${BAZARR_VERSION}"
+          git push

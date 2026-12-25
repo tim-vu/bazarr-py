@@ -61,6 +61,69 @@
       }
     },
     "/episodes/blacklist": {
+      "get": {
+        "responses": {
+          "401": {
+            "description": "Not Authenticated"
+          }
+        },
+        "summary": "List blacklisted episodes subtitles",
+        "operationId": "get_episodes_blacklist",
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "type": "integer",
+            "description": "Paging start integer",
+            "default": 0
+          },
+          {
+            "name": "length",
+            "in": "query",
+            "type": "integer",
+            "description": "Paging length integer",
+            "default": -1
+          }
+        ],
+        "tags": [
+          "Episodes Blacklist"
+        ]
+      },
+      "delete": {
+        "responses": {
+          "401": {
+            "description": "Not Authenticated"
+          },
+          "204": {
+            "description": "Success"
+          }
+        },
+        "summary": "Delete an episodes subtitles from blacklist",
+        "operationId": "delete_episodes_blacklist",
+        "parameters": [
+          {
+            "name": "all",
+            "in": "query",
+            "type": "string",
+            "description": "Empty episodes subtitles blacklist"
+          },
+          {
+            "name": "provider",
+            "in": "query",
+            "type": "string",
+            "description": "Provider name"
+          },
+          {
+            "name": "subs_id",
+            "in": "query",
+            "type": "string",
+            "description": "Subtitles ID"
+          }
+        ],
+        "tags": [
+          "Episodes Blacklist"
+        ]
+      },
       "post": {
         "responses": {
           "500": {
@@ -125,69 +188,6 @@
         "tags": [
           "Episodes Blacklist"
         ]
-      },
-      "delete": {
-        "responses": {
-          "401": {
-            "description": "Not Authenticated"
-          },
-          "204": {
-            "description": "Success"
-          }
-        },
-        "summary": "Delete an episodes subtitles from blacklist",
-        "operationId": "delete_episodes_blacklist",
-        "parameters": [
-          {
-            "name": "all",
-            "in": "query",
-            "type": "string",
-            "description": "Empty episodes subtitles blacklist"
-          },
-          {
-            "name": "provider",
-            "in": "query",
-            "type": "string",
-            "description": "Provider name"
-          },
-          {
-            "name": "subs_id",
-            "in": "query",
-            "type": "string",
-            "description": "Subtitles ID"
-          }
-        ],
-        "tags": [
-          "Episodes Blacklist"
-        ]
-      },
-      "get": {
-        "responses": {
-          "401": {
-            "description": "Not Authenticated"
-          }
-        },
-        "summary": "List blacklisted episodes subtitles",
-        "operationId": "get_episodes_blacklist",
-        "parameters": [
-          {
-            "name": "start",
-            "in": "query",
-            "type": "integer",
-            "description": "Paging start integer",
-            "default": 0
-          },
-          {
-            "name": "length",
-            "in": "query",
-            "type": "integer",
-            "description": "Paging length integer",
-            "default": -1
-          }
-        ],
-        "tags": [
-          "Episodes Blacklist"
-        ]
       }
     },
     "/episodes/history": {
@@ -227,10 +227,10 @@
       }
     },
     "/episodes/subtitles": {
-      "post": {
+      "patch": {
         "responses": {
           "500": {
-            "description": "Episode file not found. Path mapping issue?"
+            "description": "Custom error messages"
           },
           "409": {
             "description": "Unable to save subtitles file. Permission or path mapping issue?"
@@ -245,8 +245,8 @@
             "description": "Success"
           }
         },
-        "summary": "Upload an episode subtitles",
-        "operationId": "post_episodes_subtitles",
+        "summary": "Download an episode subtitles",
+        "operationId": "patch_episodes_subtitles",
         "parameters": [
           {
             "name": "seriesid",
@@ -282,17 +282,7 @@
             "type": "string",
             "required": true,
             "description": "HI true/false as string"
-          },
-          {
-            "name": "file",
-            "in": "formData",
-            "type": "file",
-            "required": true,
-            "description": "Subtitles file as file upload object"
           }
-        ],
-        "consumes": [
-          "multipart/form-data"
         ],
         "tags": [
           "Episodes Subtitles"
@@ -363,10 +353,10 @@
           "Episodes Subtitles"
         ]
       },
-      "patch": {
+      "post": {
         "responses": {
           "500": {
-            "description": "Custom error messages"
+            "description": "Episode file not found. Path mapping issue?"
           },
           "409": {
             "description": "Unable to save subtitles file. Permission or path mapping issue?"
@@ -381,8 +371,8 @@
             "description": "Success"
           }
         },
-        "summary": "Download an episode subtitles",
-        "operationId": "patch_episodes_subtitles",
+        "summary": "Upload an episode subtitles",
+        "operationId": "post_episodes_subtitles",
         "parameters": [
           {
             "name": "seriesid",
@@ -418,7 +408,17 @@
             "type": "string",
             "required": true,
             "description": "HI true/false as string"
+          },
+          {
+            "name": "file",
+            "in": "formData",
+            "type": "file",
+            "required": true,
+            "description": "Subtitles file as file upload object"
           }
+        ],
+        "consumes": [
+          "multipart/form-data"
         ],
         "tags": [
           "Episodes Subtitles"
@@ -645,42 +645,35 @@
       }
     },
     "/movies": {
-      "post": {
+      "patch": {
         "responses": {
-          "404": {
-            "description": "Languages profile not found"
+          "500": {
+            "description": "Movie file not found. Path mapping issue?"
           },
           "401": {
             "description": "Not Authenticated"
+          },
+          "400": {
+            "description": "Unknown action"
           },
           "204": {
             "description": "Success"
           }
         },
-        "summary": "Update specific movies languages profile",
-        "operationId": "post_movies",
+        "summary": "Run actions on specific movies",
+        "operationId": "patch_movies",
         "parameters": [
           {
             "name": "radarrid",
             "in": "query",
-            "type": "array",
-            "description": "Radarr movie(s) ID",
-            "default": [],
-            "items": {
-              "type": "integer"
-            },
-            "collectionFormat": "multi"
+            "type": "integer",
+            "description": "Radarr movie ID"
           },
           {
-            "name": "profileid",
+            "name": "action",
             "in": "query",
-            "type": "array",
-            "description": "Languages profile(s) ID or \"none\"",
-            "default": [],
-            "items": {
-              "type": "string"
-            },
-            "collectionFormat": "multi"
+            "type": "string",
+            "description": "Action to perform from [\"scan-disk\", \"search-missing\", \"search-wanted\", \"sync\"]"
           }
         ],
         "tags": [
@@ -769,6 +762,16 @@
             ]
           },
           {
+            "name": "ended",
+            "in": "query",
+            "type": "string",
+            "description": "Filter by series ended status",
+            "enum": [
+              "true",
+              "false"
+            ]
+          },
+          {
             "name": "audio_language",
             "in": "query",
             "type": "string",
@@ -790,35 +793,42 @@
           "Movies"
         ]
       },
-      "patch": {
+      "post": {
         "responses": {
-          "500": {
-            "description": "Movie file not found. Path mapping issue?"
+          "404": {
+            "description": "Languages profile not found"
           },
           "401": {
             "description": "Not Authenticated"
-          },
-          "400": {
-            "description": "Unknown action"
           },
           "204": {
             "description": "Success"
           }
         },
-        "summary": "Run actions on specific movies",
-        "operationId": "patch_movies",
+        "summary": "Update specific movies languages profile",
+        "operationId": "post_movies",
         "parameters": [
           {
             "name": "radarrid",
             "in": "query",
-            "type": "integer",
-            "description": "Radarr movie ID"
+            "type": "array",
+            "description": "Radarr movie(s) ID",
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "collectionFormat": "multi"
           },
           {
-            "name": "action",
+            "name": "profileid",
             "in": "query",
-            "type": "string",
-            "description": "Action to perform from [\"scan-disk\", \"search-missing\", \"search-wanted\", \"sync\"]"
+            "type": "array",
+            "description": "Languages profile(s) ID or \"none\"",
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
           }
         ],
         "tags": [
@@ -827,6 +837,69 @@
       }
     },
     "/movies/blacklist": {
+      "get": {
+        "responses": {
+          "401": {
+            "description": "Not Authenticated"
+          }
+        },
+        "summary": "List blacklisted movies subtitles",
+        "operationId": "get_movies_blacklist",
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "type": "integer",
+            "description": "Paging start integer",
+            "default": 0
+          },
+          {
+            "name": "length",
+            "in": "query",
+            "type": "integer",
+            "description": "Paging length integer",
+            "default": -1
+          }
+        ],
+        "tags": [
+          "Movies Blacklist"
+        ]
+      },
+      "delete": {
+        "responses": {
+          "401": {
+            "description": "Not Authenticated"
+          },
+          "204": {
+            "description": "Success"
+          }
+        },
+        "summary": "Delete a movies subtitles from blacklist",
+        "operationId": "delete_movies_blacklist",
+        "parameters": [
+          {
+            "name": "all",
+            "in": "query",
+            "type": "string",
+            "description": "Empty movies subtitles blacklist"
+          },
+          {
+            "name": "provider",
+            "in": "query",
+            "type": "string",
+            "description": "Provider name"
+          },
+          {
+            "name": "subs_id",
+            "in": "query",
+            "type": "string",
+            "description": "Subtitles ID"
+          }
+        ],
+        "tags": [
+          "Movies Blacklist"
+        ]
+      },
       "post": {
         "responses": {
           "500": {
@@ -884,69 +957,6 @@
         "tags": [
           "Movies Blacklist"
         ]
-      },
-      "delete": {
-        "responses": {
-          "401": {
-            "description": "Not Authenticated"
-          },
-          "204": {
-            "description": "Success"
-          }
-        },
-        "summary": "Delete a movies subtitles from blacklist",
-        "operationId": "delete_movies_blacklist",
-        "parameters": [
-          {
-            "name": "all",
-            "in": "query",
-            "type": "string",
-            "description": "Empty movies subtitles blacklist"
-          },
-          {
-            "name": "provider",
-            "in": "query",
-            "type": "string",
-            "description": "Provider name"
-          },
-          {
-            "name": "subs_id",
-            "in": "query",
-            "type": "string",
-            "description": "Subtitles ID"
-          }
-        ],
-        "tags": [
-          "Movies Blacklist"
-        ]
-      },
-      "get": {
-        "responses": {
-          "401": {
-            "description": "Not Authenticated"
-          }
-        },
-        "summary": "List blacklisted movies subtitles",
-        "operationId": "get_movies_blacklist",
-        "parameters": [
-          {
-            "name": "start",
-            "in": "query",
-            "type": "integer",
-            "description": "Paging start integer",
-            "default": 0
-          },
-          {
-            "name": "length",
-            "in": "query",
-            "type": "integer",
-            "description": "Paging length integer",
-            "default": -1
-          }
-        ],
-        "tags": [
-          "Movies Blacklist"
-        ]
       }
     },
     "/movies/history": {
@@ -986,10 +996,10 @@
       }
     },
     "/movies/subtitles": {
-      "post": {
+      "patch": {
         "responses": {
           "500": {
-            "description": "Movie file not found. Path mapping issue?"
+            "description": "Custom error messages"
           },
           "409": {
             "description": "Unable to save subtitles file. Permission or path mapping issue?"
@@ -1004,8 +1014,8 @@
             "description": "Success"
           }
         },
-        "summary": "Upload a movie subtitles",
-        "operationId": "post_movies_subtitles",
+        "summary": "Download a movie subtitles",
+        "operationId": "patch_movies_subtitles",
         "parameters": [
           {
             "name": "radarrid",
@@ -1034,17 +1044,7 @@
             "type": "string",
             "required": true,
             "description": "HI true/false as string"
-          },
-          {
-            "name": "file",
-            "in": "formData",
-            "type": "file",
-            "required": true,
-            "description": "Subtitles file as file upload object"
           }
-        ],
-        "consumes": [
-          "multipart/form-data"
         ],
         "tags": [
           "Movies Subtitles"
@@ -1108,10 +1108,10 @@
           "Movies Subtitles"
         ]
       },
-      "patch": {
+      "post": {
         "responses": {
           "500": {
-            "description": "Custom error messages"
+            "description": "Movie file not found. Path mapping issue?"
           },
           "409": {
             "description": "Unable to save subtitles file. Permission or path mapping issue?"
@@ -1126,8 +1126,8 @@
             "description": "Success"
           }
         },
-        "summary": "Download a movie subtitles",
-        "operationId": "patch_movies_subtitles",
+        "summary": "Upload a movie subtitles",
+        "operationId": "post_movies_subtitles",
         "parameters": [
           {
             "name": "radarrid",
@@ -1156,7 +1156,17 @@
             "type": "string",
             "required": true,
             "description": "HI true/false as string"
+          },
+          {
+            "name": "file",
+            "in": "formData",
+            "type": "file",
+            "required": true,
+            "description": "Subtitles file as file upload object"
           }
+        ],
+        "consumes": [
+          "multipart/form-data"
         ],
         "tags": [
           "Movies Subtitles"
@@ -1296,6 +1306,17 @@
       }
     },
     "/plex/oauth/pin": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "operationId": "get_plex_pin",
+        "tags": [
+          "Plex Authentication"
+        ]
+      },
       "post": {
         "responses": {
           "200": {
@@ -1311,17 +1332,6 @@
             "description": "Client ID"
           }
         ],
-        "tags": [
-          "Plex Authentication"
-        ]
-      },
-      "get": {
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        },
-        "operationId": "get_plex_pin",
         "tags": [
           "Plex Authentication"
         ]
@@ -1375,6 +1385,17 @@
       }
     },
     "/plex/select-server": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "operationId": "get_plex_select_server",
+        "tags": [
+          "Plex Authentication"
+        ]
+      },
       "post": {
         "responses": {
           "200": {
@@ -1428,20 +1449,20 @@
         "tags": [
           "Plex Authentication"
         ]
-      },
+      }
+    },
+    "/plex/test-connection": {
       "get": {
         "responses": {
           "200": {
             "description": "Success"
           }
         },
-        "operationId": "get_plex_select_server",
+        "operationId": "get_plex_test_connection",
         "tags": [
           "Plex Authentication"
         ]
-      }
-    },
-    "/plex/test-connection": {
+      },
       "post": {
         "responses": {
           "200": {
@@ -1458,17 +1479,6 @@
             "description": "Server URI"
           }
         ],
-        "tags": [
-          "Plex Authentication"
-        ]
-      },
-      "get": {
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        },
-        "operationId": "get_plex_test_connection",
         "tags": [
           "Plex Authentication"
         ]
@@ -1523,6 +1533,29 @@
       }
     },
     "/providers": {
+      "get": {
+        "responses": {
+          "401": {
+            "description": "Not Authenticated"
+          },
+          "200": {
+            "description": "Success"
+          }
+        },
+        "summary": "Get providers status",
+        "operationId": "get_providers",
+        "parameters": [
+          {
+            "name": "history",
+            "in": "query",
+            "type": "string",
+            "description": "Provider name for history stats"
+          }
+        ],
+        "tags": [
+          "Providers"
+        ]
+      },
       "post": {
         "responses": {
           "400": {
@@ -1549,32 +1582,36 @@
         "tags": [
           "Providers"
         ]
-      },
-      "get": {
-        "responses": {
-          "401": {
-            "description": "Not Authenticated"
-          },
-          "200": {
-            "description": "Success"
-          }
-        },
-        "summary": "Get providers status",
-        "operationId": "get_providers",
-        "parameters": [
-          {
-            "name": "history",
-            "in": "query",
-            "type": "string",
-            "description": "Provider name for history stats"
-          }
-        ],
-        "tags": [
-          "Providers"
-        ]
       }
     },
     "/providers/episodes": {
+      "get": {
+        "responses": {
+          "500": {
+            "description": "Custom error messages"
+          },
+          "404": {
+            "description": "Episode not found"
+          },
+          "401": {
+            "description": "Not Authenticated"
+          }
+        },
+        "summary": "Search manually for an episode subtitles",
+        "operationId": "get_provider_episodes",
+        "parameters": [
+          {
+            "name": "episodeid",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "Episode ID"
+          }
+        ],
+        "tags": [
+          "Providers Episodes"
+        ]
+      },
       "post": {
         "responses": {
           "500": {
@@ -1646,36 +1683,36 @@
         "tags": [
           "Providers Episodes"
         ]
-      },
+      }
+    },
+    "/providers/movies": {
       "get": {
         "responses": {
           "500": {
             "description": "Custom error messages"
           },
           "404": {
-            "description": "Episode not found"
+            "description": "Movie not found"
           },
           "401": {
             "description": "Not Authenticated"
           }
         },
-        "summary": "Search manually for an episode subtitles",
-        "operationId": "get_provider_episodes",
+        "summary": "Search manually for a movie subtitles",
+        "operationId": "get_provider_movies",
         "parameters": [
           {
-            "name": "episodeid",
+            "name": "radarrid",
             "in": "query",
             "type": "integer",
             "required": true,
-            "description": "Episode ID"
+            "description": "Movie ID"
           }
         ],
         "tags": [
-          "Providers Episodes"
+          "Providers Movies"
         ]
-      }
-    },
-    "/providers/movies": {
+      },
       "post": {
         "responses": {
           "500": {
@@ -1740,72 +1777,38 @@
         "tags": [
           "Providers Movies"
         ]
-      },
-      "get": {
-        "responses": {
-          "500": {
-            "description": "Custom error messages"
-          },
-          "404": {
-            "description": "Movie not found"
-          },
-          "401": {
-            "description": "Not Authenticated"
-          }
-        },
-        "summary": "Search manually for a movie subtitles",
-        "operationId": "get_provider_movies",
-        "parameters": [
-          {
-            "name": "radarrid",
-            "in": "query",
-            "type": "integer",
-            "required": true,
-            "description": "Movie ID"
-          }
-        ],
-        "tags": [
-          "Providers Movies"
-        ]
       }
     },
     "/series": {
-      "post": {
+      "patch": {
         "responses": {
-          "404": {
-            "description": "Languages profile not found"
+          "500": {
+            "description": "Series directory not found. Path mapping issue?"
           },
           "401": {
             "description": "Not Authenticated"
+          },
+          "400": {
+            "description": "Unknown action"
           },
           "204": {
             "description": "Success"
           }
         },
-        "summary": "Update specific series languages profile",
-        "operationId": "post_series",
+        "summary": "Run actions on specific series",
+        "operationId": "patch_series",
         "parameters": [
           {
             "name": "seriesid",
             "in": "query",
-            "type": "array",
-            "description": "Sonarr series ID",
-            "default": [],
-            "items": {
-              "type": "integer"
-            },
-            "collectionFormat": "multi"
+            "type": "integer",
+            "description": "Sonarr series ID"
           },
           {
-            "name": "profileid",
+            "name": "action",
             "in": "query",
-            "type": "array",
-            "description": "Languages profile(s) ID or \"none\"",
-            "default": [],
-            "items": {
-              "type": "string"
-            },
-            "collectionFormat": "multi"
+            "type": "string",
+            "description": "Action to perform from [\"scan-disk\", \"search-missing\", \"search-wanted\", \"sync\"]"
           }
         ],
         "tags": [
@@ -1894,6 +1897,16 @@
             ]
           },
           {
+            "name": "ended",
+            "in": "query",
+            "type": "string",
+            "description": "Filter by series ended status",
+            "enum": [
+              "true",
+              "false"
+            ]
+          },
+          {
             "name": "audio_language",
             "in": "query",
             "type": "string",
@@ -1915,35 +1928,42 @@
           "Series"
         ]
       },
-      "patch": {
+      "post": {
         "responses": {
-          "500": {
-            "description": "Series directory not found. Path mapping issue?"
+          "404": {
+            "description": "Languages profile not found"
           },
           "401": {
             "description": "Not Authenticated"
-          },
-          "400": {
-            "description": "Unknown action"
           },
           "204": {
             "description": "Success"
           }
         },
-        "summary": "Run actions on specific series",
-        "operationId": "patch_series",
+        "summary": "Update specific series languages profile",
+        "operationId": "post_series",
         "parameters": [
           {
             "name": "seriesid",
             "in": "query",
-            "type": "integer",
-            "description": "Sonarr series ID"
+            "type": "array",
+            "description": "Sonarr series ID",
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "collectionFormat": "multi"
           },
           {
-            "name": "action",
+            "name": "profileid",
             "in": "query",
-            "type": "string",
-            "description": "Action to perform from [\"scan-disk\", \"search-missing\", \"search-wanted\", \"sync\"]"
+            "type": "array",
+            "description": "Languages profile(s) ID or \"none\"",
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
           }
         ],
         "tags": [
@@ -1969,43 +1989,6 @@
       }
     },
     "/subtitles": {
-      "get": {
-        "responses": {
-          "401": {
-            "description": "Not Authenticated"
-          },
-          "200": {
-            "description": "Success"
-          }
-        },
-        "summary": "Return available audio and embedded subtitles tracks with external subtitles",
-        "description": "Used for manual subsync\nmodal",
-        "operationId": "get_subtitles",
-        "parameters": [
-          {
-            "name": "subtitlesPath",
-            "in": "query",
-            "type": "string",
-            "required": true,
-            "description": "External subtitles file path"
-          },
-          {
-            "name": "sonarrEpisodeId",
-            "in": "query",
-            "type": "integer",
-            "description": "Sonarr Episode ID"
-          },
-          {
-            "name": "radarrMovieId",
-            "in": "query",
-            "type": "integer",
-            "description": "Radarr Movie ID"
-          }
-        ],
-        "tags": [
-          "Subtitles"
-        ]
-      },
       "patch": {
         "responses": {
           "502": {
@@ -2024,13 +2007,13 @@
             "description": "Unable to take action on subtitles file. Check logs."
           },
           "404": {
-            "description": "Episode/movie not found"
+            "description": "Episode/movie not found or subtitles file not indexed"
           },
           "401": {
             "description": "Not Authenticated"
           },
           "400": {
-            "description": "Subtitles ID is required for extraction"
+            "description": "Subtitles ID is required for extraction or unknown media type"
           },
           "204": {
             "description": "Success"
@@ -2143,6 +2126,43 @@
         "tags": [
           "Subtitles"
         ]
+      },
+      "get": {
+        "responses": {
+          "401": {
+            "description": "Not Authenticated"
+          },
+          "200": {
+            "description": "Success"
+          }
+        },
+        "summary": "Return available audio and embedded subtitles tracks with external subtitles",
+        "description": "Used for manual subsync\nmodal",
+        "operationId": "get_subtitles",
+        "parameters": [
+          {
+            "name": "subtitlesPath",
+            "in": "query",
+            "type": "string",
+            "required": true,
+            "description": "External subtitles file path"
+          },
+          {
+            "name": "sonarrEpisodeId",
+            "in": "query",
+            "type": "integer",
+            "description": "Sonarr Episode ID"
+          },
+          {
+            "name": "radarrMovieId",
+            "in": "query",
+            "type": "integer",
+            "description": "Radarr Movie ID"
+          }
+        ],
+        "tags": [
+          "Subtitles"
+        ]
       }
     },
     "/subtitles/contents": {
@@ -2150,6 +2170,9 @@
         "responses": {
           "401": {
             "description": "Not Authenticated"
+          },
+          "404": {
+            "description": "Subtitles file is not indexed by Bazarr"
           },
           "400": {
             "description": "Invalid subtitle file encoding"
@@ -2205,6 +2228,21 @@
       }
     },
     "/system/announcements": {
+      "get": {
+        "responses": {
+          "401": {
+            "description": "Not Authenticated"
+          },
+          "200": {
+            "description": "Success"
+          }
+        },
+        "summary": "List announcements relative to Bazarr",
+        "operationId": "get_system_announcements",
+        "tags": [
+          "System Announcements"
+        ]
+      },
       "post": {
         "responses": {
           "401": {
@@ -2228,25 +2266,40 @@
         "tags": [
           "System Announcements"
         ]
-      },
-      "get": {
-        "responses": {
-          "401": {
-            "description": "Not Authenticated"
-          },
-          "200": {
-            "description": "Success"
-          }
-        },
-        "summary": "List announcements relative to Bazarr",
-        "operationId": "get_system_announcements",
-        "tags": [
-          "System Announcements"
-        ]
       }
     },
     "/system/backups": {
-      "post": {
+      "patch": {
+        "responses": {
+          "500": {
+            "description": "Error while restoring backup. Check logs."
+          },
+          "401": {
+            "description": "Not Authenticated"
+          },
+          "400": {
+            "description": "Filename not provided"
+          },
+          "204": {
+            "description": "Success"
+          }
+        },
+        "summary": "Restore a backup file",
+        "operationId": "patch_system_backups",
+        "parameters": [
+          {
+            "name": "filename",
+            "in": "query",
+            "type": "string",
+            "required": true,
+            "description": "Backups to restore filename"
+          }
+        ],
+        "tags": [
+          "System Backups"
+        ]
+      },
+      "get": {
         "responses": {
           "401": {
             "description": "Not Authenticated"
@@ -2255,8 +2308,8 @@
             "description": "Success"
           }
         },
-        "summary": "Create a new backup",
-        "operationId": "post_system_backups",
+        "summary": "List backup files",
+        "operationId": "get_system_backups",
         "tags": [
           "System Backups"
         ]
@@ -2288,7 +2341,7 @@
           "System Backups"
         ]
       },
-      "get": {
+      "post": {
         "responses": {
           "401": {
             "description": "Not Authenticated"
@@ -2297,37 +2350,45 @@
             "description": "Success"
           }
         },
-        "summary": "List backup files",
-        "operationId": "get_system_backups",
+        "summary": "Create a new backup",
+        "operationId": "post_system_backups",
         "tags": [
           "System Backups"
         ]
-      },
-      "patch": {
+      }
+    },
+    "/system/backups/upload": {
+      "post": {
         "responses": {
-          "500": {
-            "description": "Error while restoring backup. Check logs."
+          "413": {
+            "description": "Backup archive is too large"
+          },
+          "409": {
+            "description": "A backup with this name already exists"
           },
           "401": {
             "description": "Not Authenticated"
           },
           "400": {
-            "description": "Filename not provided"
+            "description": "Invalid filename or not a valid backup archive"
           },
           "204": {
             "description": "Success"
           }
         },
-        "summary": "Restore a backup file",
-        "operationId": "patch_system_backups",
+        "summary": "Upload a backup archive into the backup directory",
+        "operationId": "post_system_backups_upload",
         "parameters": [
           {
-            "name": "filename",
-            "in": "query",
-            "type": "string",
+            "name": "file",
+            "in": "formData",
+            "type": "file",
             "required": true,
-            "description": "Backups to restore filename"
+            "description": "Backup archive to upload"
           }
+        ],
+        "consumes": [
+          "multipart/form-data"
         ],
         "tags": [
           "System Backups"
@@ -2352,58 +2413,33 @@
       }
     },
     "/system/jobs": {
-      "post": {
-        "responses": {
-          "401": {
-            "description": "Not Authenticated"
-          },
-          "204": {
-            "description": "Success"
-          }
-        },
-        "summary": "Force start, move to top or move to bottom of the queue a specific job",
-        "operationId": "post_system_jobs",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "query",
-            "type": "integer",
-            "required": true,
-            "description": "Job ID act onto"
-          },
-          {
-            "name": "action",
-            "in": "query",
-            "type": "string",
-            "required": true,
-            "description": "Action to perform from [\"force_start\", \"move_top\", \"move_bottom\"]"
-          }
-        ],
-        "tags": [
-          "System Jobs"
-        ]
-      },
-      "delete": {
+      "patch": {
         "responses": {
           "401": {
             "description": "Not Authenticated"
           },
           "400": {
-            "description": "Job ID not provided"
+            "description": "Jobs queue name not provided"
           },
           "204": {
             "description": "Success"
           }
         },
-        "summary": "Delete a job from the queue",
-        "operationId": "delete_system_jobs",
+        "summary": "Empty a specific jobs queue",
+        "operationId": "patch_system_jobs",
         "parameters": [
           {
-            "name": "id",
+            "name": "queueName",
             "in": "query",
-            "type": "integer",
+            "type": "string",
             "required": true,
-            "description": "Job ID to delete from queue"
+            "description": "Jobs queue name to empty",
+            "enum": [
+              "pending",
+              "failed",
+              "canceled",
+              "completed"
+            ]
           }
         ],
         "tags": [
@@ -2437,6 +2473,7 @@
               "pending",
               "running",
               "failed",
+              "canceled",
               "completed"
             ]
           }
@@ -2445,32 +2482,58 @@
           "System Jobs"
         ]
       },
-      "patch": {
+      "delete": {
         "responses": {
           "401": {
             "description": "Not Authenticated"
           },
           "400": {
-            "description": "Jobs queue name not provided"
+            "description": "Job ID not provided"
           },
           "204": {
             "description": "Success"
           }
         },
-        "summary": "Empty a specific jobs queue",
-        "operationId": "patch_system_jobs",
+        "summary": "Delete a job from the queue",
+        "operationId": "delete_system_jobs",
         "parameters": [
           {
-            "name": "queueName",
+            "name": "id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "Job ID to delete from queue"
+          }
+        ],
+        "tags": [
+          "System Jobs"
+        ]
+      },
+      "post": {
+        "responses": {
+          "401": {
+            "description": "Not Authenticated"
+          },
+          "204": {
+            "description": "Success"
+          }
+        },
+        "summary": "Force start, move to top / bottom of the queue or cancel a specific job",
+        "operationId": "post_system_jobs",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "type": "integer",
+            "required": true,
+            "description": "Job ID act onto"
+          },
+          {
+            "name": "action",
             "in": "query",
             "type": "string",
             "required": true,
-            "description": "Jobs queue name to empty",
-            "enum": [
-              "pending",
-              "failed",
-              "completed"
-            ]
+            "description": "Action to perform from [\"force_start\", \"move_top\", \"move_bottom\", \"cancel\"]"
           }
         ],
         "tags": [
@@ -2520,22 +2583,21 @@
         ]
       }
     },
-    "/system/logs": {
-      "delete": {
+    "/system/lapse/test": {
+      "post": {
         "responses": {
-          "401": {
-            "description": "Not Authenticated"
-          },
-          "204": {
+          "200": {
             "description": "Success"
           }
         },
-        "summary": "Force log rotation and create a new log file",
-        "operationId": "delete_system_logs",
+        "summary": "Test LAPSE using the submitted, unsaved URL or executable path",
+        "operationId": "post_system_lapse_test",
         "tags": [
-          "System Logs"
+          "systemSettings"
         ]
-      },
+      }
+    },
+    "/system/logs": {
       "get": {
         "responses": {
           "401": {
@@ -2547,6 +2609,21 @@
         },
         "summary": "List log entries",
         "operationId": "get_system_logs",
+        "tags": [
+          "System Logs"
+        ]
+      },
+      "delete": {
+        "responses": {
+          "401": {
+            "description": "Not Authenticated"
+          },
+          "204": {
+            "description": "Success"
+          }
+        },
+        "summary": "Force log rotation and create a new log file",
+        "operationId": "delete_system_logs",
         "tags": [
           "System Logs"
         ]
@@ -2627,6 +2704,21 @@
       }
     },
     "/system/tasks": {
+      "get": {
+        "responses": {
+          "401": {
+            "description": "Not Authenticated"
+          },
+          "200": {
+            "description": "Success"
+          }
+        },
+        "summary": "List tasks",
+        "operationId": "get_system_tasks",
+        "tags": [
+          "System Tasks"
+        ]
+      },
       "post": {
         "responses": {
           "401": {
@@ -2650,20 +2742,19 @@
         "tags": [
           "System Tasks"
         ]
-      },
-      "get": {
+      }
+    },
+    "/system/translator/test": {
+      "post": {
         "responses": {
-          "401": {
-            "description": "Not Authenticated"
-          },
           "200": {
             "description": "Success"
           }
         },
-        "summary": "List tasks",
-        "operationId": "get_system_tasks",
+        "summary": "Test an OpenAI-compatible translator using the submitted, unsaved settings",
+        "operationId": "post_system_translator_test",
         "tags": [
-          "System Tasks"
+          "systemSettings"
         ]
       }
     },
@@ -2776,7 +2867,7 @@
   },
   "info": {
     "title": "Bazarr",
-    "version": "1.6.2",
+    "version": "1.6.3",
     "description": "API docs for Bazarr"
   },
   "produces": [

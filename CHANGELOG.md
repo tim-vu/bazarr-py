@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.3](https://github.com/tim-vu/bazarr-py/compare/bazarr-py-v1.6.2...bazarr-py-v1.6.3) (2026-12-26)
+
+
+### Features
+
+* update bazarr to v1.6.3 ([#4](https://github.com/tim-vu/bazarr-py/issues/4)) ([1aece55](https://github.com/tim-vu/bazarr-py/commit/1aece55487900253a0707bde0712bac5368b4ad3))
+
 ## [1.6.2](https://github.com/tim-vu/bazarr-py/compare/bazarr-py-v1.6.2...bazarr-py-v1.6.2) (2026-12-25)
 
 
